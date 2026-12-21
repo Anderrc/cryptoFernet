@@ -3,6 +3,12 @@
 import { useState } from 'react';
 import { encrypt, decrypt } from '../lib/fernet';
 
+const escapeHtml = (value: string) =>
+	value
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;');
+
 export default function Home() {
 	const [key, setKey] = useState('');
 	const [input, setInput] = useState('');
@@ -54,6 +60,8 @@ export default function Home() {
 		if (typeof json !== 'string') {
 			json = JSON.stringify(json, null, 2);
 		}
+		// Escapar antes de envolver en <span>: el resultado va a dangerouslySetInnerHTML.
+		json = escapeHtml(json);
 		return json.replace(
 			/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
 			match => {
@@ -83,7 +91,7 @@ export default function Home() {
 			}
 			return syntaxHighlight(jsonString);
 		} catch {
-			return jsonString;
+			return escapeHtml(String(jsonString));
 		}
 	};
 
